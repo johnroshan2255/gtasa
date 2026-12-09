@@ -37,6 +37,8 @@ From `data/roads/ls_roads.json` (SA path nodes), the bare earth and the raw heig
 | node z vs the raw heightmap on elevated roads | agree within 1.5 m for **94 %**: the decks are in the heightmap too, a second source to check against |
 | **segment pairs crossing in plan with no shared node** | **140**, of which **139** are more than 4 m apart in height: **grade separations**, every one flattened into a collision now |
 | near-duplicate parallel lane lines (same level, 0.5–4.5 m apart) | only **6**: duplicates are not the main problem |
+| **deck widths visible in the raw heightmap** | under **432** elevated segments: median **20.5 m** (p10 13.5, p90 36: twin decks merged). The decks are sized from these |
+| **the river channel** | kept by the bare earth: two reaches in the east, 372 × 108 m and 298 × 42 m, 5.5–8.4 m deep. Its bridges come out of the structure rule |
 
 So the information is all there, and reliable: **use node z.**
 
@@ -91,6 +93,8 @@ So the information is all there, and reliable: **use node z.**
 
 ## 4. The overpasses: how to build them properly
 
+(The build itself, step by step with Blender: [PLAN_overpasses.md](PLAN_overpasses.md).)
+
 Some of these structures are **30–38 m tall, higher than most of the buildings that stood
 round them**. A freeway stack at that height is a landmark seen from across the basin, so it
 has to read as real engineering: deep girders, massive columns, shadows on the city below.
@@ -121,7 +125,7 @@ game's models.
 | a road below where the column would land | a **straddle bent**: two columns either side of the road below, a deep **cap beam** spanning across it, the deck sitting on the beam |
 | several decks above one another | **stacked bents**: a lower deck's cap beam, the column carrying on through to the upper deck, or a **C-bent** (outrigger) reaching round a lower deck |
 | a wide freeway (both carriageways on one deck) | a **multi-column bent**: 2–3 columns on one long cap |
-| the river channel, the railway | a longer span (girder deeper), the piers on the banks |
+| the river channel | a longer span (girder deeper), the piers on its banks, never in the bed |
 
 **Spacing**: 30–40 m along the deck (24 m on tight curves), shifted to clear what lies below.
 Every pier stands on a **footing** (a short wider plinth at the ground, partly sunk).
@@ -196,7 +200,8 @@ the bake scene as occluders), so the darkness under a stack is real AO.
 - the big **freeway stack** north of downtown (the 30–38 m levels);
 - the **freeway along the east side** and its ramps;
 - a **city street under an overpass** (the clearance, the columns beside the street, the shadow);
-- the **river channel's bridges** and the railway's;
+- the **river channel**: its concrete walls and bed, and its bridges;
+- the freeways and the streets **at night** (the lights' pools);
 - a **ramp leaving a deck** (the gore);
 - the **flat city grid** (nothing broken by the change);
 - the dirt roads (Verdant Bluffs) and the trails (unchanged).
@@ -204,15 +209,12 @@ the bake scene as occluders), so the darkness under a stack is real AO.
 At noon, at sunset (the long shadows of the stack) and at night, from a car's height, from the
 sidewalk under a deck, and from the air.
 
-## 7. Open decisions (the user's)
+## 7. Decisions (made)
 
-1. **Railway**: SA has train tracks on embankments and bridges too. Build them now (rails, the
-   bridges), or roads only?
-2. **The river channel**: the concrete LA River-style channel was flattened out with the bare
-   earth. Bring it back (dry, concrete, its bridges over it)?
-3. **Night lighting**: freeway lights and the undersides lit at night, or dark as now?
-4. **How faithful**: the decks follow SA's heights; the structures are our own designs
-   (§4). Fine, or match particular places more closely by eye?
+All taken; see [PLAN_overpasses.md §8](PLAN_overpasses.md): SA's positions and heights; deck
+widths measured from the raw heightmap (432 segments, median 20.5 m); our own structure designs;
+the river channel kept with concrete walls and bed (dry); no railway yet (no track data); LA's
+freeway and street lights at night from a baked light texture; no sign gantries or sound walls.
 
 ## 8. Order of work
 

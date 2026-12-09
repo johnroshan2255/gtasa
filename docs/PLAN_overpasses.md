@@ -8,7 +8,7 @@ clash and the road-side work (heights from SA's nodes, at grade / embankment / s
 separation, ramps, the overlap checker). This file covers **how the overpasses get made**: what
 Python decides, what Blender builds, what the game loads, and how each step is checked.
 
-What's to build (measured, `PLAN_roads.md` §2):
+Every choice is made (§8). What's to build (measured, `PLAN_roads.md` §2):
 - **8.5 km of elevated road**: 2.1 km of freeway, 6.4 km of ramps, overpasses and bridges;
 - up to **37.6 m** high (the stacked interchange; p90 29.6 m);
 - **139 grade separations** (one road over another).
@@ -38,6 +38,13 @@ everything under and beside the road surface, so the two never fight over one su
 
 ## 2. What Python decides (`build_roads.py` → `structures.json`)
 
+### 2.0 Deck widths from the game
+
+For every structure station, the raw heightmap is read across the road: the run of 0.5 m
+samples within 1.2 m of the deck's height through the node is the deck's surface. Its width
+there (where the heightmap shows it, 432 segments) sets the deck's, floored by the lanes'
+width and smoothed (decision 2).
+
 ### 2.1 Structure runs
 
 After the road heights and classes (`PLAN_roads.md` Phase A), every stretch classed
@@ -65,7 +72,7 @@ Along each run, walk its length proposing a pier every ~35 m (24 m on tight curv
 
 1. **What's underneath**: a raster of everything at lower levels (at-grade road footprints with
    a 1.5 m margin, junctions, lower decks with their own clearance envelopes, footpaths, the
-   railway and the river channel if they come back).
+   river channel's walls and bed).
 2. **A column fits** (clear disc of the column's radius + 0.5 m): place it.
 3. Not clear: **slide** ±8 m along the run in 1 m steps.
 4. Still not clear: a **straddle bent**. Two columns, either side of what's below, as close as
@@ -136,7 +143,7 @@ superelevation). A Geometry Nodes tree:
 | **footing** | a plinth 0.6 m proud of the ground, partly buried |
 | **abutment** | the wall under the deck's end, with wing walls angled back into the fill |
 | **wall panel** | the retaining wall's panels (the joints every 3 m, a cap on top), swept like the decks |
-| **later** (the user's call) | sign gantries, light standards on the barriers, sound walls |
+| **light standard** | the freeway davit pole (~12 m, its base plate on the barrier), the street's cobra-head pole (~9 m, on the sidewalk), each with its lamp head (the glow's emissive part) |
 
 Everything is bevelled (2–4 cm on concrete edges) so the low sun catches the arrises. That,
 more than anything, makes concrete read as real.
@@ -220,7 +227,8 @@ barriers' clean line against the sky.
 - **water stains** from drip edges and joints, **grime** at the footings;
 - the **expansion joints** breaking the barrier's line every few spans;
 - **superelevation**: the ramps lean into their curves;
-- at night: the decks lit by the moon, their undersides black. Lights are the user's call.
+- at night: the freeways' sodium-orange pools along the decks and the white street lights below,
+  the undersides lit only by what spills from them; the moon on the barriers' tops.
 
 ---
 
@@ -236,6 +244,8 @@ barriers' clean line against the sky.
 | spans over 45 m without support | listed, each looked at |
 | deck heights vs the raw heightmap's surface | ≥ 94 % within 1.5 m (as measured); outliers listed |
 | coplanar / inside-out faces in the GLBs | **0** |
+| deck widths vs the raw heightmap's (where it shows them) | within 1.5 m at ≥ 90 % of the stations |
+| lamps (night) | none standing in a carriageway; their pools on the roads they light |
 | frame cost (uncapped 1080p, interleaved A/B with the structures off) | stated per view; phones at 60 fps |
 
 **The shots** (headless Chrome, noon / sunset / night, plus Blender previews):
@@ -244,8 +254,9 @@ barriers' clean line against the sky.
 3. the east-side freeway and its ramps;
 4. a ramp leaving a deck (the gore);
 5. an approach: at grade → retaining walls → abutment → deck;
-6. the river channel's and the railway's bridges (if they come back);
-7. the flat grid and the dirt roads (unchanged).
+6. the river channel: its concrete walls and bed, its bridges;
+7. the freeways and the streets at night (the lights' pools);
+8. the flat grid and the dirt roads (unchanged).
 
 ---
 
@@ -261,16 +272,42 @@ barriers' clean line against the sky.
 5. **Walls and abutments** (§2.4, §3.2), **gores** (§2.2).
 6. **The look**: the atlas bake, the AO (structures + the ground under them), the deck height
    texture and its shadows (§3.3, §4).
-7. **Costs** measured (§6) and the far LOD tuned. The phone profile.
-8. The **shots** (§6), the checker at 0, `README.md` updated, hand-over.
+7. **The river channel's concrete** (decision 4) and **the lights** (decision 6): the kit's
+   poles, the night-light texture.
+8. **Costs** measured (§6) and the far LOD tuned. The phone profile.
+9. The **shots** (§6), the checker at 0, `README.md` updated, hand-over.
 
 ---
 
-## 8. Open decisions (the user's)
+## 8. Decisions (made: no open questions)
 
-1. **Railway**: SA's tracks have their own embankments and bridges. With the roads or later?
-2. **The river channel**: the concrete LA River-style channel and its bridges. Bring it back?
-3. **Night**: freeway lights (and lit undersides), or dark as now?
-4. **Extras on the decks**: sign gantries, light standards, sound walls. Now or later?
-5. **Faithfulness**: our own designs at SA's heights and positions (this plan), or particular
-   places matched closer by eye?
+1. **Positions and heights: SA's.** Every deck follows SA's path nodes (x, y, **z**). These are
+   the road surface itself (within 0.04 m on the ground, 94 % within 1.5 m of the raw
+   heightmap's decks).
+2. **Deck widths: the game's, measured.** The raw heightmap shows the deck's surface under 432 of
+   the elevated road segments. Its width across each station (the run of 0.5 m samples within
+   1.2 m of the node height) sets the deck's width there: median **20.5 m**, p10 13.5 m, p90
+   36 m (twin decks merged). Elsewhere, and as the floor, the width comes from the lanes
+   (`PLAN_roads.md` Phase B). A measured width that is noise (a jump of > 4 m in 10 m) is
+   smoothed out. **Twin decks** (both carriageways side by side) stay **two decks** with a gap
+   when the heightmap shows one, one wide deck when it doesn't.
+3. **The structures' design: ours**, after Caltrans practice (box girders, column bents, F-shape
+   barriers, panel walls), not the game's models.
+4. **The river channel stays and gets its concrete.** The bare earth kept it (two reaches in the
+   east, 372 × 108 m and 298 × 42 m, 5.5–8.4 m deep). Its bridges come from the structure rule
+   like any other. Its **walls** become swept concrete walls (the retaining wall's section,
+   sloped 1 : 1 as LA's channel is, from Blender), its **bed** painted concrete with a low-flow
+   groove down the middle (`paint_albedo.py`, a channel mask). It stays **dry**: no water.
+5. **No railway in this plan.** SA's tracks aren't in the path nodes (they're in `tracks*.dat`,
+   which we don't have here). The deck sweep and the pier placer take a rail profile later
+   without change.
+6. **Lights: yes, built last** (§7 step 7). LA's freeway **light standards** (single davit
+   poles, ~12 m, every ~45 m along the freeway decks' and ramps' barriers) and **cobra-head
+   street lights** along the city streets' sidewalks (every ~35 m, alternating sides), in the
+   Blender kit, instanced. At night their heads glow sodium orange (freeways) and white-LED
+   (streets). Their **pools of light** come from a baked **night-light texture** (2 m: the
+   summed light of every lamp on the ground, the roads and the deck tops), read by the shaders
+   when the sun is down. No dynamic lights, no cost by day.
+7. **No sign gantries, no sound walls.** Gantries need sign faces (text, shields) that would
+   either be blank or copy the game's. Sound walls are wall-high slabs along the freeway that
+   would read as the buildings we're leaving out.
