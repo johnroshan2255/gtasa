@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.blend
 .DS_Store
+__pycache__/
+*.pyc
