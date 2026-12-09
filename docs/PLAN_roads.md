@@ -1,6 +1,8 @@
 # Plan: roads at their real heights — bridges, overpasses, interchanges
 
-Status: **a plan, nothing built yet** (2026-12-09). Follows the first road build
+Status: **a plan, nothing built yet** (2026-12-09). The structures' build plan (Python decides,
+**Blender makes** the decks, piers and walls, the game draws them) is in
+**[PLAN_overpasses.md](PLAN_overpasses.md)**. Follows the first road build
 (`tools/build_roads.py`, commit 68e5ac8), which laid every road on the ground.
 
 ## 1. What's wrong now
