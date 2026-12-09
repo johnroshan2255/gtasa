@@ -1,13 +1,15 @@
 import {
   ADDRESS_CLAMP_TO_EDGE, AppBase, AppOptions, CameraComponentSystem, Color, Entity,
   FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST,
-  LAYERID_SKYBOX, LAYERID_WORLD, MiniStats, PIXELFORMAT_R32F, PIXELFORMAT_RGBA8,
+  LAYERID_SKYBOX, LAYERID_WORLD, Mat4, MiniStats, PIXELFORMAT_R32F, PIXELFORMAT_RGBA8,
   PIXELFORMAT_SRGBA8, RESOLUTION_AUTO, RenderComponentSystem, SORTMODE_MANUAL, Texture, createGraphicsDevice,
   type GraphicsDevice,
 } from 'playcanvas'
 import { formatClock, phaseName, skyAt } from './celestial'
 import { createDetailTexture } from './detail'
 import { FlyCam } from './flycam'
+import { Grass } from './grass'
+import { Plants, TreeShadow, type PlantsInfo } from './plants'
 import { createGritTexture } from './grit'
 import { IS_TOUCH, mountTouchControls } from './touch'
 import { Roads, type RoadsInfo } from './roads'
@@ -15,12 +17,12 @@ import { SkySystem } from './sky'
 import { Terrain, type TerrainInfo } from './terrain'
 
 const BASE = './terrain/'
-const HAZE = 1 / 5200                // the low air's extinction (1/m): Los Santos' summer haze
+const HAZE = 1 / 7000                // the low air's extinction (1/m): a clear summer day's light haze (the look)
 const DPR_CAP = 1.5                  // pixels are the GPU's cost: cap the device pixel ratio
 // THE FOG: the far land fades into the sky's horizon from FOG_START, gone by FOG_END — and
 // nothing past FOG_END is drawn (terrain nodes, road tiles, the camera's far plane)
-const FOG_START = 500
-const FOG_END = 2400
+const FOG_START = 900
+const FOG_END = 3000
 
 async function loadImage(url: string): Promise<ImageBitmap> {
   const blob = await (await fetch(url)).blob()
@@ -54,7 +56,7 @@ async function main(): Promise<void> {
   app.setCanvasResolution(RESOLUTION_AUTO)
   window.addEventListener('resize', () => app.resizeCanvas())
 
-  const [info, hbuf, albedo, surface, horA, horB, dirtImg, roadsInfo, roadsBin] = await Promise.all([
+  const [info, hbuf, albedo, surface, horA, horB, dirtImg, roadsInfo, roadsBin, vegImg, plantsInfo, plantsBin] = await Promise.all([
     fetch(BASE + 'terrain.json').then((r) => r.json() as Promise<TerrainInfo>),
     fetch(BASE + 'height.bin').then((r) => r.arrayBuffer()),
     loadImage(BASE + 'albedo.png'), loadImage(BASE + 'surface.png'),
@@ -62,6 +64,9 @@ async function main(): Promise<void> {
     loadImage(BASE + 'dirt.png'),
     fetch('./roads/roads.json').then((r) => r.json() as Promise<RoadsInfo>),
     fetch('./roads/roads.bin').then((r) => r.arrayBuffer()),
+    loadImage(BASE + 'veg.png'),
+    fetch('./veg/plants.json').then((r) => r.json() as Promise<PlantsInfo>),
+    fetch('./veg/plants.bin').then((r) => r.arrayBuffer()),
   ])
   const u16 = new Uint16Array(hbuf)
   const heights = new Float32Array(u16.length)
@@ -78,10 +83,12 @@ async function main(): Promise<void> {
 
   const horATex = imageTexture(device, horA, false, 'horizon-a')
   const horBTex = imageTexture(device, horB, false, 'horizon-b')
+  const albedoTex = imageTexture(device, albedo, true, 'albedo')
+  const surfaceTex = imageTexture(device, surface, false, 'surface')
   const terrain = new Terrain(device, world, info, heights, {
     height: heightTex,
-    albedo: imageTexture(device, albedo, true, 'albedo'),
-    surface: imageTexture(device, surface, false, 'surface'),
+    albedo: albedoTex,
+    surface: surfaceTex,
     horA: horATex,
     horB: horBTex,
   }, { gridN: 32, near: 160 })
@@ -99,7 +106,22 @@ async function main(): Promise<void> {
   rm.setParameter('uHorB', horBTex)
   rm.setParameter('uGrid', [info.width, info.height, -(info.width - 1) / 2, -(info.height - 1) / 2])
   rm.setParameter('uHorRange', [info.horizon.lo_deg, info.horizon.hi_deg])
-  const ground = [terrain.material, rm]
+  // THE PLANTS (tools/plant.py): the grass round the camera, the trees, palms and bushes
+  const gridU = [info.width, info.height, -(info.width - 1) / 2, -(info.height - 1) / 2]
+  const vegTex = imageTexture(device, vegImg, false, 'veg')
+  terrain.material.setParameter('uVeg', vegTex)
+  const grass = new Grass(device, world, { height: heightTex, veg: vegTex, albedo: albedoTex, surface: surfaceTex },
+    gridU, (x, z) => terrain.heightAt(x, z))
+  const plants = new Plants(device, world, plantsInfo, plantsBin)
+  for (const m of [...grass.materials, plants.material, plants.impMaterial]) {
+    m.setParameter('uHorA', horATex)
+    m.setParameter('uHorB', horBTex)
+    m.setParameter('uGrid', gridU)
+    m.setParameter('uHorRange', [info.horizon.lo_deg, info.horizon.hi_deg])
+  }
+  const ground = [terrain.material, rm, ...grass.materials, plants.material, plants.impMaterial]
+  const treeShadow = new TreeShadow(device, info.width, info.height, plants.records)
+  for (const m of ground) m.setParameter('uTreeShadow', treeShadow.tex)
   const sky = new SkySystem(device, skyLayer)
 
   const camera = new Entity('camera')
@@ -108,8 +130,12 @@ async function main(): Promise<void> {
     layers: [LAYERID_WORLD, LAYERID_SKYBOX],
   })
   app.root.addChild(camera)
+  // SA world coordinates (x east, y north) → this world's x, z (the grid's centre is the origin)
+  const sa = (x: number, y: number): [number, number] =>
+    [x - info.sa_world_x_west - (info.width - 1) / 2, info.sa_world_y_north - y - (info.height - 1) / 2]
   // start up in the hills on the basin's north side, looking south-west across it
-  camera.setPosition(170, terrain.heightAt(170, -960) + 45, -960)
+  const [sx, sz] = sa(1690, -870)
+  camera.setPosition(sx, terrain.heightAt(sx, sz) + 45, sz)
   const fly = new FlyCam(camera, canvas, 140, -9)
   const speedo = document.getElementById('speedo')!
   fly.onSpeed = (v) => { speedo.textContent = `${v < 10 ? v.toFixed(1) : Math.round(v)} m/s` }
@@ -120,8 +146,8 @@ async function main(): Promise<void> {
   stats.enabled = false
   window.addEventListener('keydown', (e) => { if (e.code === 'F3') { stats.enabled = !stats.enabled; e.preventDefault() } })
 
-  // ---- the clock: local solar time, starting just before sunset ----
-  let hours = 18.6
+  // ---- the clock: local solar time, starting at midday (the look's bright noon) ----
+  let hours = Number(new URLSearchParams(location.search).get('h') ?? 12.8)
   let speed = 60                     // game seconds per real second
   const clockEl = document.getElementById('clock')!, phaseEl = document.getElementById('phase')!
   const slider = document.getElementById('time') as HTMLInputElement
@@ -137,6 +163,7 @@ async function main(): Promise<void> {
   const FOG = [FOG_START, FOG_END]
   const camPos = [0, 0, 0]
   const cam = camera.camera!
+  const vpM = new Mat4()
   app.on('update', (dt: number) => {
     t += dt
     hours += (dt * speed) / 3600
@@ -149,6 +176,10 @@ async function main(): Promise<void> {
     const cp = camera.getPosition()
     camPos[0] = cp.x; camPos[1] = cp.y; camPos[2] = cp.z
     roads.update(cp, FOG_END)
+    vpM.mul2(cam.projectionMatrix, cam.viewMatrix)
+    grass.update(vpM.data as unknown as Float32Array, cp)
+    plants.update(vpM.data as unknown as Float32Array, cp, camera.forward, FOG_END)
+    treeShadow.update(s.sun)
     sky.update(cam, s, t)
 
     // the light on the land
@@ -161,11 +192,11 @@ async function main(): Promise<void> {
       0.0722 * (sunE[2] * Math.max(s.sun[1], 0) + moonE[2] * Math.max(s.moon[1], 0) + sky.skyIrr[2]))
     // ...balanced against the sky's own brightness, so dusk doesn't blow the sky out
     const hz = 0.2126 * sky.horizon[0] + 0.7152 * sky.horizon[1] + 0.0722 * sky.horizon[2]
-    const target = Math.min(Math.max(0.16 / Math.max(key, hz * 0.4, 1e-12), 1.5), 3.5e5)
+    const target = Math.min(Math.max(0.185 / Math.max(key, hz * 0.4, 1e-12), 1.5), 3.5e5)
     exposure *= Math.pow(target / exposure, Math.min(1, dt * 2.5))   // eased in log space
     const night = Math.min(Math.max((Math.log10(exposure) - 2.0) / 2.6, 0), 1)
 
-    for (const m of [terrain.material, rm, sky.material]) {
+    for (const m of [terrain.material, rm, sky.material, ...grass.materials, plants.material, plants.impMaterial]) {
       m.setParameter('uExposure', exposure)
       m.setParameter('uNight', night)
       m.setParameter('uSkyLut', sky.lut)
@@ -180,6 +211,7 @@ async function main(): Promise<void> {
       m.setParameter('uHaze', HAZE)
       m.setParameter('uFog', FOG)
       m.setParameter('uCamPos', camPos)
+      m.setParameter('uTime', t)
     }
 
     const elev = (Math.asin(s.sun[1]) * 180) / Math.PI
@@ -193,7 +225,7 @@ async function main(): Promise<void> {
   sky.request(skyAt(hours))
   const wait = () => (sky.ready ? document.getElementById('loading')!.remove() : requestAnimationFrame(wait))
   wait()
-  ;(window as unknown as Record<string, unknown>).__ls = { app, terrain, roads, sky, fly, setHours: (h: number) => { hours = h }, setSpeed: (v: number) => { speed = v } }
+  ;(window as unknown as Record<string, unknown>).__ls = { app, terrain, roads, sky, fly, grass, plants, setHours: (h: number) => { hours = h }, setSpeed: (v: number) => { speed = v } }
 }
 
 main().catch((err) => {

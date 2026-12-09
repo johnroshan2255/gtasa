@@ -79,11 +79,21 @@ def setup(samples: int):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "METAL"
-    prefs.get_devices()
+    # the first GPU backend this machine has: Metal (Mac), OptiX / CUDA (NVIDIA), HIP (AMD), oneAPI (Intel)
+    kind = None
+    for k in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = k
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == k for d in prefs.devices):
+            kind = k
+            break
     for dev in prefs.devices:
-        dev.use = dev.type == "METAL"
-    sc.cycles.device = "GPU"
+        dev.use = dev.type == kind
+    sc.cycles.device = "GPU" if kind else "CPU"
+    print("cycles device:", kind or "CPU")
     sc.cycles.samples = samples
     sc.world = bpy.data.worlds.new("w")
     sc.world.light_settings.distance = AO_DISTANCE

@@ -1,6 +1,25 @@
 # Plan: roads at their real heights — bridges, overpasses, interchanges
 
-Status: **a plan, nothing built yet** (2026-12-09). The structures' build plan (Python decides,
+Status (2026-12-09, later): **Phase A built** in `tools/build_roads.py`. Every road follows SA's node z;
+off the ground it is a deck (concrete barriers, an underside, columns with hammerhead caps slid clear of
+the roads below) or, under 5.5 m of clearance, walled fill. Grading and carving happen only where a road
+lies on the ground. Junctions on decks are level, carriageways pair only at the same height, and small
+closed loops (Grove Street's cul-de-sac) are paved over. Measured: 10.8 km off the ground, 163 columns
+placed, 60 dropped (no clear ground). TUNNELS: where SA's node z is more than 5 m under the bare
+earth (the roads under the airport terminal, freeway tunnels) the road is underground: nothing is drawn
+or graded there, a portal (headwall over a dark opening) stands where it goes under, and short steep
+drops into a tunnel are hidden whole (no crater). Tunnel arms are no part of a surface junction. Small
+sunken pits no road descends into (lost courtyards, light wells) are filled level. GRADING: the
+ground is graded to the roads (a road's full width held at its height, lowest wins where they
+overlap); fills under CLEAR are earth embankments (bank 1 : 1.5, painted as earth), cuttings get
+steep concrete-painted faces; every surface (road quads in ~2 m pieces, junction triangles, corner
+quads) carves at its own height, never one height for a sloped polygon. Junction plates are a
+membrane relaxed inside a ring that holds the roads' heights; a junction is on the ground unless
+most of its roads are decks, and the ground is built up under grounded plates. CHECKER:
+`tools/check_roads.py` reports, per 40 m cell, poke-through, wall gaps, spikes and clashing
+surfaces (writes data/roads/check.json). Still to do: Phase B cross-sections, and the Blender
+structures in PLAN_overpasses.md.
+Earlier status: a plan, nothing built yet (2026-12-09). The structures' build plan (Python decides,
 **Blender makes** the decks, piers and walls, the game draws them) is in
 **[PLAN_overpasses.md](PLAN_overpasses.md)**. Follows the first road build
 (`tools/build_roads.py`, commit 68e5ac8), which laid every road on the ground.

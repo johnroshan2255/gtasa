@@ -17,11 +17,40 @@ anywhere else looks, hold ▲ / ▼ to rise / sink, the speed button cycles walk
 The time bar and ❚❚ / 1× / 60× / 600× / 3600× set the hour and the clock's speed. The HUD moves to
 the top on touch screens; the layout keeps clear of notches (safe areas), no pinch-zoom.
 
+## The look
+
+The target: **SA's real Los Santos map (terrain and roads exactly where the game has them) in a
+different style**, the bright, painted look of the images in `docs/reference/style/` (the
+Grove Street cul-de-sac by the concrete river channel, the freeway and downtown behind: clear blue
+sky, green lawns among yellow-green dry grass, a light haze). The current palette: golden
+dry grass with olive, pale and burnt-orange patches (`paint_albedo.py`), pale concrete wherever the
+city cut into the ground (the river channel, sunken ramps: the albedo's alpha), light blue-grey
+asphalt, pale warm sidewalks and concrete decks. `finish()` in `src/shaders.ts` adds a warm white
+balance, a soft grade with violet shadows and cream highlights, and `smog()`, a peach-cream haze
+toward the horizon shared by the sky and the land's air. Trees, grass and buildings are not in it yet.
+
+## Windows
+
+- Python: a venv on Blender's bundled Python. Create it with
+  `"C:/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe" -m venv --system-site-packages .venv`,
+  then `.venv/Scripts/python.exe -m pip install pillow scipy`. Run the tools with `.venv/Scripts/python.exe tools/….py`.
+- The Blender bake picks Metal, OptiX, CUDA, HIP or oneAPI, whichever the machine has (OptiX: ~20 s).
+- Screenshots: `node tools/shots.mjs <outdir> <hour> ref grove channel stack …` (places in SA coordinates,
+  `PUPPETEER=<folder where puppeteer-core is installed>`).
+
+## Checks
+
+`tools/build_roads.py` prints its counts: grade separations, junctions hulled because their kerb
+corners crossed, deck ends closed in the air, sidewalk rows dropped over another road, and columns
+placed or dropped. It also writes `data/roads/report.json` (SA x, y, z of the raised and hulled
+junctions). `node tools/shots.mjs <dir> <hour> 1500,-2320,40,0,-25` shoots any SA place inline
+(x, y, height above ground, yaw, pitch).
+
 ## What's where
 
 | path | what |
 |---|---|
-| `data/heightmap/ls_raw_u16.png` | Los Santos cut from MapAndreas' `SAfull.hmap` (highest collision surface, roofs included). uint16, metres × 100, 2953 × 2124 at 1 m, row 0 = north. SA world x 44…2997, y −2892…−768 (the game's own "Los Santos" zone). |
+| `data/heightmap/ls_raw_u16.png` | Los Santos and the land round it, cut from MapAndreas' `SAfull.hmap` (highest collision surface, roofs included). uint16, metres × 100, 3500 × 2700 at 1 m, row 0 = north. SA world x −500…3000, y −3000…−300: the game's own "Los Santos" zone (x 44…2997, y −2892…−768) with SA's real land north to the river, west into Flint County, and east and south to SA's own edge (the sea). The last 450 m fade into the haze, and roads stop 40 m inside the edge. |
 | `data/heightmap/ls_terrain_u16.png` | the bare-earth terrain: buildings, bridges, freeway decks and piers removed, a seabed added. uint16, (metres + 64) × 100. |
 | `data/heightmap/ls_removed.png` | what the bare-earth step took out (white), for checking. |
 | `data/roads/ls_roads.json` | road / path-node segments (from SA's `NODES*.DAT`) with each one's kind and **traffic level** (node flags bits 4–5). |

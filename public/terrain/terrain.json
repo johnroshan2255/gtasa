@@ -1,12 +1,12 @@
 {
-  "width": 2953,
-  "height": 2124,
+  "width": 3500,
+  "height": 2700,
   "metres_per_sample": 1.0,
   "offset_m": 64.0,
   "min_m": -40.6,
-  "max_m": 132.17,
-  "sa_world_x_west": 44,
-  "sa_world_y_north": -768,
+  "max_m": 167.99,
+  "sa_world_x_west": -500,
+  "sa_world_y_north": -300,
   "horizon": {
     "step_m": 2,
     "lo_deg": -10.0,

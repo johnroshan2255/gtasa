@@ -11,6 +11,8 @@ export interface TerrainInfo {
   offset_m: number
   min_m: number
   max_m: number
+  sa_world_x_west: number
+  sa_world_y_north: number
   horizon: { lo_deg: number; hi_deg: number }
 }
 

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 META = json.loads((ROOT / "data/heightmap/ls_meta.json").read_text())
 X0, X1 = META["world_x_west"], META["world_x_east"]
 Y0, Y1 = META["world_y_south"], META["world_y_north"]
-PAD = 50  # keep links that cross the edge
+PAD = -40  # only nodes inside the map, 40 m clear of its edge (no road hangs past the land)
 
 FLAG_BOAT, FLAG_EMERGENCY, FLAG_HIGHWAY, FLAG_PARKING = 1 << 7, 1 << 8, 1 << 13, 1 << 21
 
