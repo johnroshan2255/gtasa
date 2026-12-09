@@ -1,0 +1,23 @@
+{
+  "source": "MapAndreas SAfull.hmap (highest collision surface)",
+  "encoding": "uint16, metres * 100",
+  "width": 2953,
+  "height": 2124,
+  "metres_per_sample": 1.0,
+  "world_x_west": 44,
+  "world_x_east": 2997,
+  "world_y_north": -768,
+  "world_y_south": -2892,
+  "row0": "north",
+  "min_m": 0.0,
+  "max_m": 329.06,
+  "terrain": {
+    "file": "ls_ground_u16.png",
+    "encoding": "uint16, (metres + 64) * 100",
+    "offset_m": 64.0,
+    "min_m": -40.6,
+    "max_m": 132.17,
+    "what": "bare earth: buildings, bridges, decks and piers removed; seabed added",
+    "bare_file": "ls_terrain_u16.png"
+  }
+}

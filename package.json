@@ -1,0 +1,20 @@
+{
+  "name": "los-santos-terrain",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5400",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5400",
+    "typecheck": "tsc --noEmit",
+    "dev:lan": "vite --host 0.0.0.0 --port 5400 --strictPort"
+  },
+  "dependencies": {
+    "playcanvas": "^2.24.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
