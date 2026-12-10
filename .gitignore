@@ -5,3 +5,11 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+
+# the LA map: raw downloads (tools/la/fetch_*.py), rebuilt by tools/la/build_all.sh fetch
+data/la/raw/
+# the LA map's intermediates: rebuilt by tools/la/build_all.sh (large, and pickles)
+data/la/heightmap/la_dem_apron.npy
+data/la/paint/
+data/la/roads/*.pkl
+data/la/roads/clear_dbg.json

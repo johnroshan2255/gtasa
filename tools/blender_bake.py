@@ -10,6 +10,7 @@ B = ambient occlusion, A = 255. Row 0 = north.
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,8 +18,10 @@ import bpy
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-HM = ROOT / "data/heightmap"
-OUT = ROOT / "public/terrain"
+# (TERRAIN_HM / TERRAIN_OUT / TERRAIN_META: another map's folders — tools/la/build_all.sh; unset: Los Santos')
+HM = Path(os.environ.get("TERRAIN_HM", ROOT / "data/heightmap"))
+OUT = Path(os.environ.get("TERRAIN_OUT", ROOT / "public/terrain"))
+META = os.environ.get("TERRAIN_META", "ls_meta.json")
 AO_DISTANCE = 80.0     # metres an occluder still counts
 
 
@@ -131,7 +134,7 @@ def main():
     a = args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(a.samples)
-    meta = json.loads((HM / "ls_meta.json").read_text())
+    meta = json.loads((HM / META).read_text())
     h = read_png16(HM / meta["terrain"]["file"]) / 100.0 - meta["terrain"]["offset_m"]
     ob, cols, rows = build_mesh(h, a.step)
     print(f"mesh {cols} x {rows} vertices, {len(ob.data.polygons)} quads")

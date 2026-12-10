@@ -12,4 +12,10 @@ export default defineConfig({
   base: './',
   resolve: { alias: { playcanvas: pc } },
   worker: { format: 'es' },
+  // the pages: the LA map (index), Los Santos, the vegetation sandbox, and la.html (forwards to index)
+  build: {
+    rollupOptions: {
+      input: Object.fromEntries(['index', 'sa', 'sandbox', 'la'].map((n) => [n, fileURLToPath(new URL(`${n}.html`, import.meta.url))])),
+    },
+  },
 })

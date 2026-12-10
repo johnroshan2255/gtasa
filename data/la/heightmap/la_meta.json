@@ -1,0 +1,27 @@
+{
+  "width": 3500,
+  "height": 2700,
+  "metres_per_sample": 1.0,
+  "utm_zone": "11N",
+  "epsg": 26911,
+  "utm_west_e": 384600.0,
+  "utm_north_n": 3772500.0,
+  "bbox_lonlat_swne": [
+    34.06258290241244,
+    -118.25086708016379,
+    34.08730821444516,
+    -118.21258990376958
+  ],
+  "source": "USGS 3DEP 1 m lidar DEM (bare earth, public domain); USGS 1 Meter 11 x38y377 CA_LosAngeles_B23, USGS 1 Meter 11 x38y378 CA_LosAngeles_B23",
+  "row0": "north",
+  "apron_m": 200,
+  "terrain": {
+    "file": "la_final_u16.png",
+    "bare_file": "la_terrain_u16.png",
+    "encoding": "uint16, (metres + offset) * 100",
+    "offset_m": 0.0,
+    "min_m": 80.58,
+    "max_m": 244.21,
+    "what": "bare earth (lidar ground returns): buildings and bridge decks removed"
+  }
+}

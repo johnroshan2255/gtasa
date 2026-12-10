@@ -1,0 +1,17 @@
+{
+  "width": 1024,
+  "height": 1024,
+  "metres_per_sample": 1.0,
+  "offset_m": 64.0,
+  "min_m": 19.62,
+  "max_m": 40.84,
+  "horizon": {
+    "step_m": 2,
+    "lo_deg": -10.0,
+    "hi_deg": 60.0,
+    "a": "N NE E SE",
+    "b": "S SW W NW"
+  },
+  "surface": "R normal east, G normal north (n*0.5+0.5), B ambient occlusion",
+  "what": "the vegetation sandbox: an original patch of meadow made from noise (tools/make_sandbox.py)"
+}

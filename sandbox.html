@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Vegetation sandbox</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="app"></canvas>
+  <div id="hud">
+    <div class="row"><span id="clock">--:--</span><span id="phase"></span></div>
+    <input id="time" type="range" min="0" max="24" step="0.01" aria-label="time of day" />
+    <div class="row speeds">
+      <button data-speed="0" class="on" aria-label="pause">❚❚</button>
+      <button data-speed="1">1×</button>
+      <button data-speed="60">60×</button>
+      <button data-speed="600">600×</button>
+      <button data-speed="3600">3600×</button>
+    </div>
+    <div class="row info"><span id="speedo">40 m/s</span><span class="help desk">drag look · WASD / arrows move · Q E down up · shift fast · wheel speed · F3 stats</span><span class="help tap">joystick move · drag look · ▲ ▼ up down</span></div>
+  </div>
+  <div id="loading">loading the vegetation sandbox…</div>
+  <script type="module" src="./src/sandbox/main.ts"></script>
+</body>
+</html>

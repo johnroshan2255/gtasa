@@ -1,0 +1,24 @@
+{
+ "grade_crossings_no_node": [],
+ "collisions": [],
+ "grade_over_ground_20m": {
+  "street": [
+   0.077,
+   0.077,
+   "North Boylston Street",
+   [
+    -1299.3,
+    -520.3
+   ]
+  ],
+  "freeway": [
+   0.067,
+   0.068,
+   "",
+   [
+    -18.8,
+    -1240.2
+   ]
+  ]
+ }
+}

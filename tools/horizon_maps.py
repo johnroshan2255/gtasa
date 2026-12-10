@@ -12,6 +12,7 @@ Out: public/terrain/horizon_a.png  RGBA = directions N, NE, E, SE
      the texel (negative = the land falls away on that side)
 """
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -19,15 +20,17 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parent.parent
-HM = ROOT / "data/heightmap"
-OUT = ROOT / "public/terrain"
+# (TERRAIN_HM / TERRAIN_OUT / TERRAIN_META: another map's folders — tools/la/build_all.sh; unset: Los Santos')
+HM = Path(os.environ.get("TERRAIN_HM", ROOT / "data/heightmap"))
+OUT = Path(os.environ.get("TERRAIN_OUT", ROOT / "public/terrain"))
+META = os.environ.get("TERRAIN_META", "ls_meta.json")
 STEP = 2              # metres per horizon texel
 MAX_DIST = 1600.0     # metres marched
 LO, HI = -10.0, 60.0  # degrees stored
 
 
 def main() -> None:
-    meta = json.loads((HM / "ls_meta.json").read_text())
+    meta = json.loads((HM / META).read_text())
     h = np.asarray(Image.open(HM / meta["terrain"]["file"])).astype(np.float32) / 100 - meta["terrain"]["offset_m"]
     hs = ndi.zoom(ndi.gaussian_filter(h, STEP / 2), 1 / STEP, order=1)
     rows, cols = hs.shape
